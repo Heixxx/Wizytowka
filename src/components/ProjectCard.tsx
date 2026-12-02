@@ -1,4 +1,4 @@
-import { type CSSProperties } from 'react'
+import { Fragment, type CSSProperties } from 'react'
 import type { Project } from '../types.ts'
 import { Icon } from './Icons.tsx'
 import ProjectMedia from './ProjectMedia.tsx'
@@ -6,6 +6,20 @@ import ProjectMedia from './ProjectMedia.tsx'
 interface ProjectCardProps {
   project: Project
   reverse?: boolean
+}
+
+// Pozwala złamać linię po ukośniku („Protokół/Protocol”), zamiast rozpychać kartę na wąskim ekranie.
+function Breakable({ text }: { text: string }) {
+  return text.split('/').map((part, index) => (
+    <Fragment key={index}>
+      {index > 0 && (
+        <>
+          /<wbr />
+        </>
+      )}
+      {part}
+    </Fragment>
+  ))
 }
 
 function ProjectStatus({ progress }: { progress?: number }) {
@@ -45,7 +59,9 @@ export default function ProjectCard({ project, reverse = false }: ProjectCardPro
           <ProjectMedia project={project} />
           <div className="project__body">
             <div className="project__heading">
-              <h4 className="project__title">{project.title}</h4>
+              <h4 className="project__title">
+                <Breakable text={project.title} />
+              </h4>
               {project.year && <span className="project__year">{project.year}</span>}
             </div>
             {inProgress && <ProjectStatus progress={project.progress} />}

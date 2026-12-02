@@ -21,7 +21,9 @@ export default function ProjectMedia({ project }: ProjectMediaProps) {
 
   return (
     <div className={`project__media project__media--${view ?? 'empty'}`}>
-      {view === 'gallery' && <Gallery images={images} title={project.title} />}
+      {view === 'gallery' && (
+        <Gallery images={images} title={project.title} sizes="(min-width: 900px) 640px, calc(100vw - 60px)" />
+      )}
       {view === 'page' && (
         <PageScroller
           src={pageImage}

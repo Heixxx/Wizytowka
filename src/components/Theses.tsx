@@ -45,7 +45,12 @@ function ThesisCard({ thesis, delay }: ThesisCardProps) {
         )}
         {!thesis.upcoming && images.length > 0 && (
           <div className="thesis__media">
-            <Gallery images={images} title={thesis.title} kind={thesis.degree} />
+            <Gallery
+              images={images}
+              title={thesis.title}
+              kind={thesis.degree}
+              sizes="(min-width: 945px) 540px, calc(100vw - 90px)"
+            />
           </div>
         )}
         <div className="thesis__body">

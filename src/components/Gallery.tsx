@@ -1,12 +1,15 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
+import type { Photo } from '../photos.ts'
 import { pad } from '../utils.ts'
 import { Icon } from './Icons.tsx'
 import Lightbox from './Lightbox.tsx'
 
 interface GalleryProps {
-  images: string[]
+  images: Photo[]
   title: string
   kind?: string
+  /** Szerokość stosu na ekranie (atrybut `sizes`), żeby telefon pobierał mniejszą wersję zdjęcia. */
+  sizes?: string
 }
 
 const visibleDepth = 3
@@ -26,7 +29,12 @@ const poseFor = (position: number) => {
   } as CSSProperties
 }
 
-export default function Gallery({ images, title, kind = 'Projekt' }: GalleryProps) {
+// Zdjęcie trzymamy w DOM tylko dla widocznych warstw, następnej w kolejce (wczytuje się
+// zawczasu, jeszcze niewidoczna) i tej, która właśnie odjechała na spód (dogasa).
+// Długie galerie nie zajmują wtedy pamięci telefonu wszystkimi zdjęciami naraz.
+const isMounted = (position: number, count: number) => position <= visibleDepth || position === count - 1
+
+export default function Gallery({ images, title, kind = 'Projekt', sizes = '100vw' }: GalleryProps) {
   const count = images.length
   const [front, setFront] = useState(0)
   const [zoomed, setZoomed] = useState(false)
@@ -61,14 +69,21 @@ export default function Gallery({ images, title, kind = 'Projekt' }: GalleryProp
   return (
     <div className={`stack${count > 1 ? ' stack--multi' : ''}`}>
       <button type="button" className="stack__hit" onClick={advance} disabled={count < 2} aria-label={label}>
-        {images.map((src, index) => {
+        {images.map((image, index) => {
+          const position = (index - front + count) % count
           return (
-            <span
-              key={`${src}-${index}`}
-              className="stack__layer"
-              style={poseFor((index - front + count) % count)}
-            >
-              <img src={src} alt="" loading="lazy" draggable={false} />
+            <span key={`${image.src}-${index}`} className="stack__layer" style={poseFor(position)}>
+              {isMounted(position, count) && (
+                <img
+                  src={image.src}
+                  srcSet={image.srcSet}
+                  sizes={image.srcSet ? sizes : undefined}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  draggable={false}
+                />
+              )}
             </span>
           )
         })}

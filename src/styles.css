@@ -113,7 +113,6 @@ main {
   width: 72vmax;
   height: 72vmax;
   border-radius: 50%;
-  will-change: transform;
 }
 
 .fog--a {
@@ -871,7 +870,6 @@ main {
   padding: calc(var(--slant-h) + clamp(36px, 4.5vw, 64px)) 0 calc(var(--slant-h) + clamp(28px, 3.5vw, 52px));
   color: var(--text);
   clip-path: polygon(0 var(--slant-h), 100% 0, 100% calc(100% + var(--bleed)), 0 calc(100% + var(--bleed)));
-  will-change: transform;
 }
 
 .piece--right {
@@ -1064,9 +1062,11 @@ main {
   background: radial-gradient(520px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, 0.05), transparent 45%);
 }
 
-.glow:hover::before,
-.glow:hover::after {
-  opacity: 1;
+@media (hover: hover) {
+  .glow:hover::before,
+  .glow:hover::after {
+    opacity: 1;
+  }
 }
 
 .about {
@@ -1213,7 +1213,7 @@ main {
   --card-shadow: rgba(30, 79, 214, 0.55);
   --accent: var(--blue-bright);
   flex: 1;
-  perspective: 1400px;
+  min-width: 0;
 }
 
 .project--progress {
@@ -1232,7 +1232,7 @@ main {
   background:
     linear-gradient(165deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.01)),
     #04060b;
-  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(var(--lift, 0px));
+  transform: translateY(var(--lift, 0px));
   transition:
     transform 0.7s var(--ease),
     border-color 0.4s ease,
@@ -1246,23 +1246,22 @@ main {
     #06060a;
 }
 
-.project.is-tracking .project__surface {
-  transition:
-    transform 0.15s ease-out,
-    border-color 0.4s ease,
-    box-shadow 0.7s var(--ease);
-}
+@media (hover: hover) {
+  .project:hover .project__surface {
+    --lift: -6px;
+    border-color: var(--line-strong);
+    box-shadow:
+      0 40px 80px -40px rgba(0, 0, 0, 0.9),
+      0 30px 90px -50px var(--card-shadow);
+  }
 
-.project:hover .project__surface {
-  --lift: -6px;
-  border-color: var(--line-strong);
-  box-shadow:
-    0 40px 80px -40px rgba(0, 0, 0, 0.9),
-    0 30px 90px -50px var(--card-shadow);
-}
+  .project--progress:hover .project__surface {
+    border-color: rgba(255, 194, 26, 0.6);
+  }
 
-.project--progress:hover .project__surface {
-  border-color: rgba(255, 194, 26, 0.6);
+  .project:hover .project__mark {
+    transform: translate(-8%, -6%);
+  }
 }
 
 .project__media {
@@ -1298,10 +1297,6 @@ main {
   font-weight: 700;
   line-height: 0.8;
   transition: transform 1.2s var(--ease);
-}
-
-.project:hover .project__mark {
-  transform: translate(-8%, -6%);
 }
 
 .stack {
@@ -1547,8 +1542,6 @@ html:has(.lightbox[open]) {
   box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.95);
   opacity: var(--o);
   transform: translate(var(--x), var(--y)) rotate(var(--r)) scale(var(--s));
-  backface-visibility: hidden;
-  will-change: transform, opacity;
   transition:
     transform 0.8s var(--ease),
     opacity 0.5s ease;
@@ -1790,10 +1783,12 @@ html:has(.lightbox[open]) {
 }
 
 .project__title {
+  min-width: 0;
   font-family: var(--font-display);
   font-size: 1.5rem;
   font-weight: 600;
   line-height: 1.15;
+  overflow-wrap: anywhere;
   text-transform: uppercase;
 }
 
@@ -2414,6 +2409,13 @@ a.contact-row:hover svg {
   }
 }
 
+@media (max-width: 899px) {
+  /* Tło pod sekcjami prawie nie jest widoczne na telefonie — statyczna mgła oszczędza GPU. */
+  .fog {
+    animation: none;
+  }
+}
+
 @media (max-width: 600px) {
   .nav:not(.nav--scrolled) {
     padding: 10px 10px 0;
@@ -2455,6 +2457,52 @@ a.contact-row:hover svg {
 
   .hero__actions .button {
     flex: 1 1 100%;
+  }
+
+  .projects {
+    gap: 18px;
+  }
+
+  .project__media {
+    margin: 8px 8px 0;
+  }
+
+  .stack--multi {
+    inset: 14px 14px 0 0;
+  }
+
+  .project__body {
+    gap: 12px;
+    padding: 18px 18px 20px;
+  }
+
+  .project__heading {
+    gap: 12px;
+  }
+
+  .project__title {
+    font-size: 1.25rem;
+  }
+
+  .project__description {
+    font-size: 0.9375rem;
+    line-height: 1.55;
+  }
+
+  .tag {
+    padding: 3px 8px;
+    font-size: 0.6875rem;
+  }
+
+  .thesis__head,
+  .thesis__body,
+  .thesis__footer {
+    padding-inline: 18px;
+  }
+
+  .thesis__media,
+  .thesis__placeholder {
+    margin: 18px 18px 0;
   }
 
   .thesis__meta {

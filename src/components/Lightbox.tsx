@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { createPortal } from 'react-dom'
+import type { Photo } from '../photos.ts'
 import { pad } from '../utils.ts'
 import { Icon } from './Icons.tsx'
 import MatrixFrame from './MatrixFrame.tsx'
 
 interface LightboxProps {
-  images: string[]
+  images: Photo[]
   start: number
   title: string
   kind: string
@@ -78,9 +79,12 @@ export default function Lightbox({ images, start, title, kind, onClose }: Lightb
           <MatrixFrame />
           <img
             className="lightbox__image"
-            key={images[index]}
-            src={images[index]}
+            key={images[index].src}
+            src={images[index].src}
+            srcSet={images[index].srcSet}
+            sizes={images[index].srcSet ? '(max-width: 600px) calc(100vw - 60px), calc(100vw - 180px)' : undefined}
             alt={`${kind} ${title}, zdjęcie ${index + 1} z ${count}`}
+            decoding="async"
             draggable={false}
           />
         </div>
